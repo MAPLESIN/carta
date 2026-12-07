@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para ti 💌</title>
+<style>
+:root{--bg:#ffc2cb;--bg2:#ffd9df;--cloud:#fff;--ink:#a3293f;--card:#fffafb;--heart:#ff5a6e;--shadow:rgba(163,41,63,.25);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#5a2a3a;--bg2:#6e3447;--cloud:#f6dfe5;--ink:#ffd6de;--card:#3b1c28;--heart:#ff6b81;--shadow:rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{--bg:#5a2a3a;--bg2:#6e3447;--cloud:#f6dfe5;--ink:#ffd6de;--card:#3b1c28;--heart:#ff6b81;--shadow:rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--bg),var(--bg2));color:var(--ink);font-family:"Patrick Hand","Comic Sans MS","Segoe Print",cursive,sans-serif;overflow:hidden;position:relative}
+.stage{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;position:relative;z-index:2;padding:16px}
+.env-wrap{position:relative;width:min(260px,70vw);animation:bob 3s ease-in-out infinite;cursor:pointer;border:0;background:none;padding:0}
+.env{height:130px;background:var(--card);border-radius:8px;box-shadow:0 6px 18px var(--shadow);display:flex;align-items:center;justify-content:center;position:relative}
+.env::before{content:"";position:absolute;inset:0;border-radius:8px;background:linear-gradient(160deg,transparent 49%,rgba(163,41,63,.08) 50%)}
+.heart{width:34px;height:34px;background:var(--heart);transform:rotate(-45deg);position:relative;border-radius:4px;animation:beat 1.4s infinite}
+.heart::before,.heart::after{content:"";position:absolute;width:34px;height:34px;background:var(--heart);border-radius:50%}
+.heart::before{top:-17px;left:0}.heart::after{left:17px;top:0}
+.wing{position:absolute;top:18px;width:80px;height:46px;background:var(--cloud);border-radius:60% 40% 50% 50%;box-shadow:0 3px 8px var(--shadow)}
+.wing.l{left:-62px;transform-origin:right center;animation:flapL 1.2s ease-in-out infinite}
+.wing.r{right:-62px;transform-origin:left center;transform:scaleX(-1);animation:flapR 1.2s ease-in-out infinite}
+@keyframes flapL{50%{transform:rotate(-14deg)}}
+@keyframes flapR{0%,100%{transform:scaleX(-1) rotate(0)}50%{transform:scaleX(-1) rotate(-14deg)}}
+@keyframes bob{50%{transform:translateY(-10px)}}
+@keyframes beat{50%{transform:rotate(-45deg) scale(1.15)}}
+#count{font-size:1.25rem;text-align:center}
+.hint{font-size:.95rem;opacity:.8}
+.cloud{position:absolute;background:var(--cloud);border-radius:60px;z-index:1}
+.cloud::before,.cloud::after{content:"";position:absolute;background:var(--cloud);border-radius:50%}
+.cloud::before{width:55%;height:120%;left:12%;top:-55%}.cloud::after{width:42%;height:95%;right:14%;top:-38%}
+.fl{position:absolute;bottom:-40px;z-index:0;color:var(--heart);opacity:.55;animation:up linear forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-115vh) rotate(25deg)}}
+.modal{position:fixed;inset:0;background:rgba(60,10,25,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal.on{display:flex}
+.paper{background:var(--card);max-width:460px;width:100%;max-height:85vh;overflow:auto;border-radius:14px;padding:26px 24px;box-shadow:0 10px 30px var(--shadow);line-height:1.5;font-size:1.15rem}
+.paper h2{margin:0 0 4px;font-size:1.5rem}
+.paper small{opacity:.7}
+.paper p{white-space:pre-wrap}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+.nav button{font:inherit;color:var(--ink);background:var(--bg2);border:0;border-radius:20px;padding:8px 16px;cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}
+</style>
+</head>
+<body>
+<div class="cloud" style="width:130px;height:34px;left:6%;top:12%"></div>
+<div class="cloud" style="width:100px;height:28px;right:5%;top:6%"></div>
+<div class="cloud" style="width:240px;height:70px;left:-30px;bottom:-14px"></div>
+<div class="cloud" style="width:300px;height:90px;left:30%;bottom:-26px"></div>
+<div class="cloud" style="width:200px;height:60px;right:-30px;bottom:-10px"></div>
+
+<div class="stage">
+  <button class="env-wrap" id="open" aria-label="Abrir carta">
+    <span class="wing l"></span><span class="wing r"></span>
+    <div class="env"><div class="heart"></div></div>
+  </button>
+  <div id="count"></div>
+  <div class="hint">Toca el sobre para leer tus cartas</div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="paper" id="paper"></div>
+</div>
+
+<script>
+// ✏️ EDITA AQUÍ TUS CARTAS: fecha en que se desbloquea (año-mes-día hora) y el texto.
+var LETTERS=[
+ {date:"2026-12-04T00:00:00",title:"Nuestra historia",text:`Mi amor:
+
+A veces me gusta detenerme un momento y pensar en cómo comenzó nuestra historia. Me parece increíble que una noche que para mí iba a ser simplemente una celebración por haber aprobado mis privados de la universidad terminara convirtiéndose en el inicio de algo tan bonito e importante en mi vida.
+
+Todavía recuerdo aquella noche en la disco. Te vi con tus amigas y, entre tantas personas, hubo algo en ti que hizo que quisiera acercarme a conocerte. Me llamó la atención tu forma de ser, esa naturalidad con la que me hablaste y que no tuvieras que aparentar absolutamente nada para llamar mi atención. Recuerdo que me dijiste que estabas soltera, aunque también recuerdo que no me dejaste darte un beso y que te fuiste bastante rápido con tus amigas jajaja. Lo que probablemente nunca imaginaste es que, aunque aquella noche terminó, tú te quedaste en mis pensamientos.
+
+Al día siguiente no dudé en buscarte en Instagram, porque había algo en ti que me hacía querer saber más. Y qué bonito que haya sido así, porque sin saberlo estaba dando uno de los primeros pasos hacia una persona que hoy amo tanto.
+
+Recuerdo perfectamente nuestra primera cita. Tú vestida de rosado, con tu mochila y tu pachón de ese mismo color, contándome que era uno de tus nuevos colores favoritos. Recuerdo lo mucho que me gustó aquel lugar donde comimos y también el frío que pasamos en el segundo nivel mientras esperábamos que nos llevaran la comida que había sobrado y la cuenta. Y cómo olvidar que volví a intentar besarte y nuevamente me dijiste que no jajaja.
+
+Pero hay un momento de ese día que guardo con muchísimo cariño: aquel semáforo camino a La Esperanza, cuando finalmente nos besamos. No sé si alguna vez te he explicado lo especial que fue para mí ese beso, pero puedo decirte que ha sido uno de los más bonitos de mi vida. Hay momentos que uno recuerda por lo que sucedió y otros por lo que te hicieron sentir. Ese beso fue ambas cosas. Recuerdo la sensación de tenerte cerca y esa felicidad que me quedó después. No sabía todo lo que vendría, pero sí recuerdo haber sentido que estaba frente a alguien con quien quería seguir compartiendo muchas cosas.
+
+Y vaya que las hemos compartido. Hemos tenido tantas citas, tantas salidas y tantos momentos juntos, antes y después de convertirnos en novios, que necesitaría mucho más que los dedos de mis manos para contarlos. Pero hay algo que me gusta todavía más: que ninguna de esas experiencias ha hecho que me acostumbre a ti. Al contrario, con cada una descubro algo nuevo que me gusta, algo que admiro o algún detalle que consigue enamorarme un poquito más.
+
+Me encanta la mujer que eres. Admiro que tengas tan claro quién eres y dónde estás parada, que no necesites aparentar grandeza porque la demuestras naturalmente con tu inteligencia, tus valores, tu educación y tu manera de ver la vida. Me gusta escucharte, conocer tus pensamientos y descubrir que siempre tenemos algo de qué hablar. Me encanta que podamos tener conversaciones de verdad, compartir ideas, reírnos y disfrutar de nuestra compañía. Para mí, encontrar a alguien con quien no solamente compartir momentos bonitos, sino también conectar de esa manera, es algo que valoro muchísimo.
+
+También quiero que sepas que me encantan esos pequeños detalles que quizás para ti son cotidianos, pero que para mí tienen un significado enorme. Cuando vamos en el carro y me dejas poner mi mano sobre tu pierna, cuando acaricias mi cabello o cuando te abrazas a mi brazo mientras voy manejando. No tienes idea de lo mucho que disfruto esos momentos. Me hacen sentir querido, acompañado y feliz de tenerte a mi lado. Son esas pequeñas cosas que hacen que un trayecto cualquiera se convierta en uno de mis momentos favoritos contigo.
+
+Y qué bonito fue nuestro primer viaje juntos. El canopy, San Juan La Laguna y todo lo que vivimos en aquella salida. Me hizo muy feliz compartir contigo una experiencia así, conocer lugares nuevos y tener recuerdos que desde ya ocupan un lugar especial en mi corazón. Creo que una de las cosas que más ilusión me hace de estar contigo es pensar en todo lo que todavía nos falta vivir. Los lugares que conoceremos, las aventuras que tendremos, las fotografías que nos tomaremos y todas esas historias que algún día recordaremos con una sonrisa.
+
+Quiero que entiendas que no solamente amo los momentos extraordinarios contigo. También amo lo sencillo. Amo compartir un rato contigo sin necesidad de tener un gran plan, amo verte, escucharte, abrazarte y simplemente saber que estás ahí. Me gusta tu compañía incluso cuando no estamos haciendo absolutamente nada especial. Porque he aprendido que no siempre se necesita hacer algo extraordinario para vivir un momento que vale la pena recordar; a veces basta con estar con la persona correcta.
+
+No quiero que estas palabras se queden solamente en decirte lo mucho que te amo. También quiero que sepas cuánto te admiro, cuánto valoro tenerte en mi vida y lo feliz que me hace poder compartir esta etapa contigo. Quiero seguir conociéndote, seguir descubriendo tus diferentes versiones, acompañarte en tus proyectos, celebrar tus logros y estar presente también en esos días que no sean tan buenos.
+
+Quiero que sigamos coleccionando recuerdos, que nunca nos falten motivos para reírnos, que sigamos encontrando lugares nuevos, que tengamos muchas más primeras veces y que, con el paso del tiempo, podamos mirar atrás y sentirnos felices por todo lo que hemos construido.
+
+Si pudiera volver a aquella noche en la disco, volvería a acercarme a ti. Volvería a buscarte al día siguiente y volvería a invitarte a salir, incluso sabiendo que probablemente tendría que esperar un poquito para conseguir aquel primer beso jajaja. Porque hoy sé que cada uno de esos pequeños momentos valió la pena para llegar hasta aquí.
+
+Gracias por ser tú, por dejarme conocerte, por compartir tu vida conmigo y por hacer que mis días tengan tantos momentos que me hacen sonreír cuando los recuerdo.
+
+No sé cuántas páginas nos falten por escribir de nuestra historia, pero sí sé que me hace mucha ilusión seguir escribiéndolas contigo.
+
+Te amo muchísimo, mi amor. Y si algo le agradezco a aquella noche es que, entre tantas personas y tantos lugares a los que pude haber ido, la vida me haya puesto justo frente a ti. ❤️`},
+ {date:"2026-12-10T00:00:00",title:"Segunda carta",text:"Escribe aquí tu segunda carta."},
+ {date:"2026-12-25T00:00:00",title:"Carta de Navidad",text:"Escribe aquí tu carta de Navidad."},
+ {date:"2027-02-14T00:00:00",title:"Día del Amor",text:"Escribe aquí tu carta de San Valentín."}
+];
+var T0;try{T0=localStorage.getItem("t0");if(!T0){T0=Date.now();localStorage.setItem("t0",T0)}T0=+T0}catch(e){T0=Date.now()}
+LETTERS[0].date=new Date(T0+2*60000).toISOString();
+var idx=0;
+function pages(){var out=[],u=unlocked();u.forEach(function(l,li){var ps=l.text.split("\n\n"),ch=[],cur="";ps.forEach(function(q){if(cur&&(cur+q).length>1200){ch.push(cur);cur=""}cur+=(cur?"\n\n":"")+q});if(cur)ch.push(cur);ch.forEach(function(c,i){out.push({li:li,title:l.title,date:l.date,text:c,n:i+1,total:ch.length})})});return out}
+function latestStart(){var p=pages(),last=p.length?p[p.length-1].li:0;for(var i=0;i<p.length;i++)if(p[i].li===last)return i;return 0}
+function unlocked(){var n=Date.now();return LETTERS.filter(function(l){return new Date(l.date).getTime()<=n})}
+function nextOne(){var n=Date.now();return LETTERS.find(function(l){return new Date(l.date).getTime()>n})}
+function tick(){
+  var nx=nextOne(),c=document.getElementById("count");
+  if(!nx){c.textContent="Ya están todas tus cartas ❤";return}
+  var s=Math.max(0,Math.floor((new Date(nx.date).getTime()-Date.now())/1000));
+  var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;
+  c.textContent="Nueva carta en: "+d+"d "+h+"h "+m+"m "+x+"s";
+}
+function show(){
+  var u=unlocked(),p=document.getElementById("paper");
+  if(!u.length){p.innerHTML="<h2>Aún no hay cartas</h2><p>Pronto llegará la primera ❤</p><div class='nav'><button id='x'>Cerrar</button></div>";}
+  else{
+    var pg=pages(),l=pg[idx];
+    p.innerHTML="";
+    var h=document.createElement("h2");h.textContent=l.title;
+    var sm=document.createElement("small");sm.textContent=new Date(l.date).toLocaleDateString("es",{day:"numeric",month:"long",year:"numeric"});
+    var t=document.createElement("p");t.textContent=l.text;
+    var nav=document.createElement("div");nav.className="nav";
+    nav.innerHTML="<button id='pv'>←</button><button id='x'>Cerrar</button><button id='nx'>→</button>";
+    var pn=document.createElement("small");pn.textContent=l.total>1?"Página "+l.n+" de "+l.total:"";p.append(h,sm,t,pn,nav);p.scrollTop=0;
+    document.getElementById("pv").disabled=idx<=0;
+    document.getElementById("nx").disabled=idx>=pg.length-1;
+    document.getElementById("pv").onclick=function(){idx--;show()};
+    document.getElementById("nx").onclick=function(){idx++;show()};
+  }
+  document.getElementById("x").onclick=function(){document.getElementById("modal").classList.remove("on")};
+}
+document.getElementById("open").onclick=function(){idx=latestStart();show();document.getElementById("modal").classList.add("on")};
+document.getElementById("modal").onclick=function(e){if(e.target===this)this.classList.remove("on")};
+function floaty(){
+  var e=document.createElement("div");e.className="fl";e.textContent="♥";
+  e.style.left=Math.random()*100+"%";e.style.fontSize=(14+Math.random()*26)+"px";
+  e.style.animationDuration=(7+Math.random()*7)+"s";
+  document.body.appendChild(e);setTimeout(function(){e.remove()},15000);
+}
+setInterval(floaty,700);for(var i=0;i<8;i++)floaty();
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
